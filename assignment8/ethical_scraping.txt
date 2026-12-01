@@ -1,0 +1,3 @@
+1. Wikipedia restricts crawling of certain API endpoints, special pages, and administrative pages.
+2. Yes, certain bots are blocked entirely, while others have specific crawling restrictions.
+3. The purpose of robots.txt is to tell bots which parts of a website they can access. It helps prevent excessive requests and ensures that developers respect the website's scraping policies.

@@ -1,0 +1,1 @@
+One of the challenges I faced was extracting the book ratings since they were stored in the class attribute. I resolved this by using split(). I also had an issue with the OWASP file location, which was an easy fix.
