@@ -1,0 +1,11 @@
+Task #5: ethical web scraping: 
+
+Wikipedia's robot.txt file provides instructions for web crawlers in regards to which part of the website are allowed or asked not to access
+
+The file uses User-agent to identify specific crawlers or groups of crawler. The wildcard(*) applies rules to all general crawlers. These rules causes Wikipedia disallowing access to certain paths, including /w/, /api/, and /trap/, along with other certain special pages. However, it also provides exceptions using Allow. 
+
+The file also includes a Crawl-delay of five seconds for Semrushbot that encourages the crawler to wait between requests and avoid sending too many requests too quickly to demonstrate why it's important to scrape websites responsibly. 
+
+Before scraping, developers would have to check the website's robots.txt file, respect its restriction, avoid overwhelming its servers with frequent requests, and only collect information they are permitted to access. 
+
+To summarize, ethical web scraping means respecting websites rules, minimziing the impact on website resources, and being responsible about how publicly available information is collected and used.

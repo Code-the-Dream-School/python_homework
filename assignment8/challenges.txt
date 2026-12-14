@@ -1,0 +1,7 @@
+Task 6 - Challenges and solutions
+
+One challenge I faced was identifying the correct HTML elements that contained the OWASP top 10 vulnerabilities as I was having a hard time understanding what that meant. I used Chrome developer tools to inspect the page and understand the organization of vulnerability titles and links within the HTML. 
+
+Another challenge was figuring out how to use XPath to locate all 10 vulnerability links. I tested my XPath expression in Chrome Dev tools by using Ctrl+F and confirmed that it highlighted all 10 elements before implementing it in selenium. 
+
+I also came across a python syntax error when importing selenium as my ahh wrote "import selenium import webdriver" at first, but it was resolved by correcting the import statement. This allowed me to use selenium to extract each vulnerability's title and URL, stored the information in dictionaries, and saved the results to a CSV file using pandas. 
