@@ -1,0 +1,113 @@
+# Redirect student pull requests to their own fork
+#
+# Students work in their own fork and open pull requests into their fork's
+# main branch. A common beginner mistake is opening the pull request against
+# Code the Dream's repository instead. This workflow closes those pull
+# requests and leaves a comment with the steps to open it in the right place.
+#
+# Install: copy this file to .github/workflows/ in each repository listed in
+# the job's "if" below. The same file works in all of them. To add a
+# repository, add it to that list.
+#
+# It does NOT act on:
+#   - pull requests from a branch in this repository (staff work)
+#   - pull requests by owners, organization members, or collaborators
+#   - pull requests with the "allow" label (a maintainer can add it, then
+#     reopen the pull request, to let an outside contribution through)
+#   - any repository other than the ones listed below, including students'
+#     forks, which receive a copy of this file
+#
+# Security: pull_request_target runs with write permission so it can comment
+# on and close pull requests from forks. This workflow never checks out or
+# runs code from the pull request. It only reads the pull request's details.
+
+name: Redirect fork pull requests
+
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  redirect:
+    if: >-
+      github.repository == 'Code-the-Dream-School/python-intro-homework' ||
+      github.repository == 'Code-the-Dream-School/python-intro-final-project' ||
+      github.repository == 'Code-the-Dream-School/python_homework' ||
+      github.repository == 'Code-the-Dream-School/python-for-data-analysis-homework' ||
+      github.repository == 'Code-the-Dream-School/python-for-data-analysis-final-project'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close the pull request and explain how to open it in the student's fork
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const staff = ["OWNER", "MEMBER", "COLLABORATOR"];
+            const fromFork = pr.head.repo === null || pr.head.repo.full_name !== pr.base.repo.full_name;
+            const allowed = pr.labels.some((label) => label.name === "allow");
+
+            if (!fromFork || staff.includes(pr.author_association) || allowed) {
+              core.info(`Skipping #${pr.number}: fromFork=${fromFork}, author=${pr.author_association}, allowed=${allowed}`);
+              return;
+            }
+
+            const login = pr.user.login;
+            const repoName = context.repo.repo;
+            // The student's fork, if it still exists (it can be renamed or deleted).
+            const forkName = pr.head.repo ? pr.head.repo.name : repoName;
+            const forkUrl = pr.head.repo ? pr.head.repo.html_url : `https://github.com/${login}/${repoName}`;
+            const branch = pr.head.ref;
+            // The branch the student targeted (usually main). Their fork has the same branch.
+            const baseBranch = pr.base.ref;
+
+            const steps = [
+              `1. Go to your fork: ${forkUrl}`,
+              "2. Click **Pull requests**, and then click **New pull request**.",
+              `3. Change the **base repository** to \`${login}/${forkName}\`, and set **base** to \`${baseBranch}\`. GitHub chooses Code the Dream's repository by default, so you must change it.`,
+              `4. Set **compare** to your branch, \`${branch}\`.`,
+              "5. Click **Create pull request**."
+            ].join("\n");
+
+            const intro =
+              `Hi @${login}! Thank you for your pull request. It was opened in Code the Dream's shared repository instead of your own fork, so it was closed automatically.\n\n` +
+              "Your work is safe. Nothing was deleted, and your branch is still in your fork.\n\n" +
+              "## Open the pull request in your fork\n\n" + steps + "\n\n";
+
+            // Python Intro's final project submits a pull request link in Week 10 and a
+            // repository link in Week 11. Every other repository submits a pull request link.
+            let submit;
+            if (repoName === "python-intro-final-project") {
+              submit =
+                "## Check your link before you submit\n\n" +
+                `- **Week 10:** submit the link to your pull request. It should look like \`https://github.com/${login}/${forkName}/pull/1\`.\n` +
+                `- **Week 11:** merge your pull request in your fork, and then submit the link to your repository: \`https://github.com/${login}/${forkName}\`.\n\n` +
+                "If a link contains `Code-the-Dream-School`, it points to the wrong repository.\n\n";
+            } else {
+              submit =
+                "## Check your link before you submit\n\n" +
+                `Submit the link to the new pull request. It should look like \`https://github.com/${login}/${forkName}/pull/1\` (your number may be different). ` +
+                "If the link contains `Code-the-Dream-School`, it points to the wrong repository.\n\n";
+            }
+
+            const help = "If you have questions, ask in your class Slack channel or ask a mentor.\n\n" +
+              "_This comment was posted automatically._";
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr.number,
+              body: intro + submit + help
+            });
+
+            await github.rest.pulls.update({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: pr.number,
+              state: "closed"
+            });
+
+            core.info(`Closed #${pr.number} from ${login} and posted instructions.`);
